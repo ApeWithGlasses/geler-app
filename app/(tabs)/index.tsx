@@ -1,98 +1,71 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { router } from 'expo-router';
+import { Bell, CheckCircle2, Clock, Package, Truck, User as UserIcon } from 'lucide-react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { MetricCard } from '@/components/metric-card';
+import { ShipmentCard } from '@/components/shipment-card';
+import { shipments } from '@/data/shipments';
+import { currentUser } from '@/data/user';
 
-export default function HomeScreen() {
+const metrics = [
+  { icon: Package, value: 12, label: 'Envíos activos', iconColor: '#2F80ED', iconBgClass: 'bg-primary-light' },
+  { icon: Truck, value: 8, label: 'En tránsito', iconColor: '#2F80ED', iconBgClass: 'bg-primary-light' },
+  { icon: CheckCircle2, value: 3, label: 'Entregados', iconColor: '#219653', iconBgClass: 'bg-success-light' },
+  { icon: Clock, value: 1, label: 'Pendientes', iconColor: '#F2994A', iconBgClass: 'bg-warning-light' },
+];
+
+export default function DashboardScreen() {
+  const recentShipments = shipments.slice(0, 3);
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <ScrollView className="flex-1 bg-surface" contentContainerClassName="gap-6 px-4 pb-8 pt-14">
+      <View className="flex-row items-center justify-between">
+        <View className="flex-row items-center gap-3">
+          <View className="h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white">
+            <Image source={require('@/assets/images/icon.png')} className="h-full w-full" resizeMode="cover" />
+          </View>
+          <View>
+            <Text className="text-base font-extrabold text-ink">GELER</Text>
+            <Text className="text-sm text-muted">Buenos días, {currentUser.firstName}</Text>
+          </View>
+        </View>
+        <View className="flex-row items-center gap-3">
+          <Pressable
+            onPress={() => router.navigate('/alertas')}
+            className="relative h-10 w-10 items-center justify-center rounded-full bg-white">
+            <Bell size={18} color="#111827" />
+            <View className="absolute right-2 top-2 h-2 w-2 rounded-full bg-danger" />
+          </Pressable>
+          <Pressable
+            onPress={() => router.navigate('/perfil')}
+            className="h-10 w-10 items-center justify-center rounded-full bg-white">
+            <UserIcon size={18} color="#2F80ED" />
+          </Pressable>
+        </View>
+      </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <View className="gap-3">
+        <Text className="text-xs font-bold uppercase tracking-wide text-muted">Resumen de actividad</Text>
+        <View className="flex-row flex-wrap justify-between gap-y-3">
+          {metrics.map((metric) => (
+            <MetricCard key={metric.label} {...metric} />
+          ))}
+        </View>
+      </View>
+
+      <View className="gap-3">
+        <View className="flex-row items-center justify-between">
+          <Text className="text-xs font-bold uppercase tracking-wide text-muted">Envíos recientes</Text>
+          <Text className="text-sm font-semibold text-primary" onPress={() => router.navigate('/envios')}>
+            Ver todos
+          </Text>
+        </View>
+        <View className="gap-3">
+          {recentShipments.map((shipment) => (
+            <ShipmentCard key={shipment.id} shipment={shipment} />
+          ))}
+        </View>
+      </View>
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
