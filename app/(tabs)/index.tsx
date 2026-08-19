@@ -1,3 +1,4 @@
+import { useUser } from '@clerk/expo';
 import { router } from 'expo-router';
 import { Bell, CheckCircle2, Clock, Package, Truck, User as UserIcon } from 'lucide-react-native';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
@@ -5,7 +6,7 @@ import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { MetricCard } from '@/components/metric-card';
 import { ShipmentCard } from '@/components/shipment-card';
 import { shipments } from '@/data/shipments';
-import { currentUser } from '@/data/user';
+import { getFirstName } from '@/lib/clerk-user';
 
 const metrics = [
   { icon: Package, value: 12, label: 'Envíos activos', iconColor: '#2F80ED', iconBgClass: 'bg-primary-light' },
@@ -15,6 +16,7 @@ const metrics = [
 ];
 
 export default function DashboardScreen() {
+  const { user } = useUser();
   const recentShipments = shipments.slice(0, 3);
 
   return (
@@ -26,7 +28,7 @@ export default function DashboardScreen() {
           </View>
           <View>
             <Text className="text-base font-extrabold text-ink">GELER</Text>
-            <Text className="text-sm text-muted">Buenos días, {currentUser.firstName}</Text>
+            <Text className="text-sm text-muted">Buenos días, {getFirstName(user)}</Text>
           </View>
         </View>
         <View className="flex-row items-center gap-3">

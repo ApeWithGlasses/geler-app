@@ -1,14 +1,18 @@
+import { useAuth } from '@clerk/expo';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Image, Text, View } from 'react-native';
 
 export default function SplashScreen() {
+  const { isLoaded, isSignedIn } = useAuth();
+
   useEffect(() => {
+    if (!isLoaded) return;
     const timeout = setTimeout(() => {
-      router.replace('/login');
+      router.replace(isSignedIn ? '/(tabs)' : '/login');
     }, 1500);
     return () => clearTimeout(timeout);
-  }, []);
+  }, [isLoaded, isSignedIn]);
 
   return (
     <View className="flex-1 items-center justify-between bg-primary px-8 py-24">

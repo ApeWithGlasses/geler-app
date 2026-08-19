@@ -1,13 +1,37 @@
+import { useSignIn } from '@clerk/expo/legacy';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
+import { getClerkErrorMessage } from '@/lib/clerk-user';
 
 export default function LoginScreen() {
+  const { isLoaded, signIn, setActive } = useSignIn();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const onSignIn = async () => {
+    if (!isLoaded || submitting) return;
+    setError('');
+    setSubmitting(true);
+    try {
+      const result = await signIn.create({ identifier: email, password });
+      if (result.status === 'complete') {
+        await setActive({ session: result.createdSessionId });
+        router.replace('/(tabs)');
+      } else {
+        setError('No se pudo completar el inicio de sesión.');
+      }
+    } catch (err) {
+      setError(getClerkErrorMessage(err, 'Correo o contraseña incorrectos.'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <View className="flex-1 bg-surface">
@@ -39,10 +63,15 @@ export default function LoginScreen() {
                 value={password}
                 onChangeText={setPassword}
               />
+              {error ? <Text className="text-sm text-danger">{error}</Text> : null}
             </View>
 
             <View className="gap-4">
-              <Button label="Iniciar sesión" onPress={() => router.replace('/(tabs)')} />
+              <Button
+                label={submitting ? 'Ingresando...' : 'Iniciar sesión'}
+                onPress={onSignIn}
+                disabled={submitting}
+              />
               <Text className="text-center text-sm font-medium text-primary">¿Olvidó su contraseña?</Text>
             </View>
 
